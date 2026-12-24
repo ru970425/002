@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>張秀菊基金會｜給每個受傷的孩子，一個真正的家</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F7FA; --paper:#FFFFFF; --ink:#0E1A2B; --ink2:#2B3A4F; --muted:#64748B; --line:#E2E8F0;
+  --blue:#1D6FE0; --blue-50:#EAF2FF; --blue-100:#D3E4FF;
+  --orange:#FF7A2F; --orange-50:#FFF1E7;
+  --green:#12A37A; --green-50:#E5F6F0;
+  --radius:14px;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#E9EDF3;font-family:var(--sans);color:var(--ink);overflow:hidden}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;flex:none;position:relative;background:var(--bg);overflow:hidden;
+  box-shadow:0 10px 40px rgba(15,30,60,.12);transform-origin:center center;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:40px 40px;background-position:-1px -1px}
+#stage::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(245,247,250,.55),rgba(245,247,250,.92) 70%);pointer-events:none}
+
+/* ---------- header (website-like) ---------- */
+header{position:absolute;top:0;left:0;right:0;height:64px;background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;padding:0 32px;gap:24px;z-index:10;backdrop-filter:blur(6px)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{height:38px;width:auto;display:block}
+.brand .fallback{display:none;font-weight:900;font-size:17px;letter-spacing:.04em}
+.brand .fallback i{font-style:normal;color:var(--blue)}
+nav{margin-left:auto;display:flex;gap:2px}
+nav button{font:500 13px var(--sans);color:var(--muted);background:none;border:0;padding:8px 10px;border-radius:8px;cursor:pointer;position:relative}
+nav button:hover{background:var(--bg);color:var(--ink)}
+nav button.on{color:var(--blue);font-weight:700}
+nav button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:-12px;height:3px;border-radius:3px;background:var(--blue)}
+
+/* ---------- footer ---------- */
+footer{position:absolute;left:0;right:0;bottom:0;height:52px;display:flex;align-items:center;padding:0 32px;gap:16px;z-index:10;
+  background:rgba(255,255,255,.92);border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+footer .src{font-family:var(--mono);font-size:11px}
+footer .ctrl{margin-left:auto;display:flex;align-items:center;gap:10px}
+footer .count{font-family:var(--mono);font-weight:700;color:var(--ink);font-size:13px;min-width:62px;text-align:center}
+footer button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;color:var(--ink2)}
+footer button:hover{border-color:var(--blue);color:var(--blue)}
+footer button svg{width:16px;height:16px}
+#progress{position:absolute;left:0;top:-1px;height:2px;background:var(--blue);transition:width .5s ease}
+
+/* ---------- slides ---------- */
+.slide{position:absolute;left:0;right:0;top:64px;bottom:52px;padding:36px 56px 30px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.slide.active{opacity:1;visibility:visible}
+.anim{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0) * 90ms)}
+.slide.active .anim{opacity:1;transform:none}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s ease;transition-delay:calc(var(--d,0) * 90ms)}
+.slide.active .draw{stroke-dashoffset:0}
+
+.eyebrow{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--blue);display:flex;align-items:center;gap:10px;text-transform:uppercase}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--blue)}
+h1{font-size:54px;line-height:1.22;font-weight:900;letter-spacing:.01em}
+h2{font-size:34px;line-height:1.3;font-weight:900;margin:10px 0 6px}
+h1 em,h2 em{font-style:normal;color:var(--blue)}
+.lead{font-size:17px;color:var(--ink2);line-height:1.7}
+p{font-size:16px;line-height:1.8;color:var(--ink2)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 1px 2px rgba(15,30,60,.04)}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.icbox{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;flex:none}
+.b{background:var(--blue-50);color:var(--blue)} .o{background:var(--orange-50);color:var(--orange)} .g{background:var(--green-50);color:var(--green)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink2)}
+.tag .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.mono{font-family:var(--mono)}
+
+/* S1 cover */
+.cover{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;height:100%;align-items:center}
+.cover h1{margin:18px 0 16px}
+.stats{display:flex;gap:12px;margin-top:28px}
+.stats .card{padding:14px 18px;min-width:132px}
+.stats b{display:block;font-family:var(--mono);font-size:26px;color:var(--ink)}
+.stats span{font-size:13px;color:var(--muted)}
+.browser{height:470px;display:flex;flex-direction:column;overflow:hidden}
+.browser .bar{height:38px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px;padding:0 14px}
+.browser .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.browser .bar .url{margin-left:12px;flex:1;height:22px;border-radius:6px;background:var(--bg);font:500 11px var(--mono);color:var(--muted);display:flex;align-items:center;padding:0 10px}
+.browser .body{flex:1;position:relative;background:linear-gradient(180deg,#fff, #F7FAFF)}
+.chip{position:absolute;display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:13px;font-weight:700;animation:float 5s ease-in-out infinite}
+.chip .icbox{width:28px;height:28px;border-radius:8px}
+.chip .ico{width:16px;height:16px}
+@keyframes float{50%{transform:translateY(-8px)}}
+.pulse{transform-origin:center;transform-box:fill-box;animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+
+/* S2 */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;height:100%;align-items:center}
+.quote{margin-top:22px;padding:18px 22px;border-left:4px solid var(--orange);background:var(--orange-50);border-radius:0 12px 12px 0}
+.quote b{font-size:22px;display:block}
+.quote span{font-size:13px;color:var(--muted)}
+.profile{padding:22px;display:flex;gap:18px;align-items:flex-start}
+.avatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:none}
+.avatar .ico{width:30px;height:30px}
+.profile h3{font-size:20px}
+.profile .meta{font-family:var(--mono);font-size:12px;color:var(--muted);margin:2px 0 10px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{font-size:12px;padding:3px 9px;border-radius:6px;background:var(--bg);color:var(--ink2);border:1px solid var(--line)}
+.connector{height:56px;margin-left:54px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.connector::before{content:"";width:0;height:100%;border-left:2px dashed var(--blue-100)}
+
+/* S3 */
+.watermark{position:absolute;right:40px;top:6px;font:700 200px/1 var(--mono);color:transparent;-webkit-text-stroke:1.5px var(--blue-100);letter-spacing:-.04em;pointer-events:none}
+.flow{display:grid;grid-template-columns:1fr 44px 1fr 44px 1fr;align-items:stretch;margin-top:44px;flex:1;max-height:280px}
+.flow .card{padding:32px 28px}
+.flow .num{font:700 13px var(--mono);color:var(--muted)}
+.flow h3{font-size:26px;margin:16px 0 12px;display:flex;align-items:center;gap:10px}
+.flow p{font-size:17.5px}
+.flow .arrow{display:grid;place-items:center;color:var(--blue-100)}
+.flow .card.hl{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-50)}
+.banner{margin-top:36px;padding:30px 34px;border-radius:var(--radius);background:var(--ink);color:#fff;display:flex;align-items:center;gap:18px}
+.banner b{font-size:28px;letter-spacing:.02em}
+.banner .ico{width:30px;height:30px;color:var(--orange)}
+
+/* S4 timeline */
+.tl{position:relative;margin-top:64px;display:grid;grid-template-columns:repeat(8,1fr);gap:12px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:62px;height:2px;background:var(--line)}
+.tl .line{position:absolute;left:0;top:62px;height:2px;width:0;background:var(--blue);transition:width 2.2s ease .2s}
+.slide.active .tl .line{width:100%}
+.tl .it{position:relative}
+.tl .yr{font:700 28px var(--mono);color:var(--ink)}
+.tl .roc{font-size:12px;color:var(--muted);height:18px}
+.tl .dot{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--blue);margin:9px 0 18px;position:relative;z-index:1}
+.tl .it.k .dot{background:var(--orange);border-color:var(--orange);box-shadow:0 0 0 5px var(--orange-50)}
+.tl .txt{font-size:15.5px;line-height:1.7;color:var(--ink2);padding:18px 14px;min-height:270px}
+.tl .txt b{color:var(--ink);display:block;margin-bottom:8px;font-size:17px}
+
+/* S5 */
+.mission{display:grid;grid-template-columns:470px 1fr;gap:40px;height:100%;align-items:center}
+.spin{transform-origin:240px 240px;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.goals .card{display:flex;align-items:center;gap:12px;padding:13px 14px;font-weight:700;font-size:15px}
+.goals .card small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+
+/* S6 */
+.who{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-top:22px;flex:1}
+.who .card{padding:24px}
+.who h3{font-size:21px;display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.list{list-style:none;display:grid;gap:9px}
+.list li{display:flex;gap:10px;align-items:flex-start;font-size:16px;color:var(--ink2);line-height:1.55}
+.list li .ico{width:18px;height:18px;margin-top:3px;color:var(--green)}
+.ruler{margin:4px 0 18px}
+.ruler .track{position:relative;height:10px;border-radius:5px;background:var(--bg);border:1px solid var(--line)}
+.ruler .fill{position:absolute;top:-1px;bottom:-1px;left:38.9%;width:0;border-radius:5px;background:var(--blue);transition:width 1.4s ease .4s}
+.slide.active .ruler .fill{width:61.1%}
+.ruler .ticks{display:flex;justify-content:space-between;font:500 11px var(--mono);color:var(--muted);margin-top:6px}
+.strip{margin-top:18px;padding:16px 22px;display:flex;align-items:center;gap:14px;font-size:15px}
+.strip b{font-size:16px}
+
+/* S7 stats */
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px}
+.stat{padding:22px 20px;display:flex;flex-direction:column;min-height:330px}
+.stat .lbl{font-size:13px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:8px}
+.stat .val{font:700 46px/1.1 var(--mono);margin:14px 0 4px;color:var(--ink)}
+.stat .val small{font-size:22px}
+.stat .desc{font-size:14px;color:var(--ink2);line-height:1.6}
+.dots{margin-top:auto;display:grid;gap:5px;justify-content:start}
+.dots i{width:16px;height:16px;border-radius:3px;background:var(--line);transition:background .3s}
+.dots i.on{background:var(--c,var(--blue))}
+.dots-cap{font:500 11px var(--mono);color:var(--muted);margin-top:8px}
+.donut{margin-top:auto;align-self:center}
+.donut circle.p{stroke-dasharray:0 100;transition:stroke-dasharray 1.6s ease .3s}
+.slide.active .donut circle.p{stroke-dasharray:80 100}
+
+/* S8 */
+.stepper{display:flex;align-items:center;gap:8px;margin:16px 0 18px}
+.stepper span{font-size:13px;font-weight:700;padding:7px 14px;border-radius:99px;background:#fff;border:1px solid var(--line)}
+.stepper span.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.stepper .ico{width:16px;height:16px;color:var(--muted)}
+.selfreli{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;flex:1}
+.progs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.progs .card{padding:22px 22px}
+.progs h4{font-size:19px;margin-top:4px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.progs h4 .icbox{width:34px;height:34px}
+.progs p{font-size:15px;line-height:1.65}
+.progs .kw{font:700 11px var(--mono);color:var(--blue);letter-spacing:.05em}
+.se{padding:18px}
+.se h4{font-size:15px;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between}
+.se .row{display:flex;gap:12px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.se .row b{font-size:16.5px;display:block}
+.se .row span{font-size:13.5px;color:var(--muted)}
+.se .icbox{width:36px;height:36px}
+
+/* S9 */
+.docs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.doc{padding:34px 24px 30px;position:relative;overflow:hidden}
+.doc .fold{position:absolute;right:0;top:0;width:34px;height:34px;background:linear-gradient(225deg,var(--bg) 50%,var(--line) 50%)}
+.doc b{display:block;font-size:19px;margin:18px 0 6px}
+.doc span{font-size:14px;color:var(--muted)}
+.doc .bar{height:6px;border-radius:3px;background:var(--bg);margin-top:16px;overflow:hidden}
+.doc .bar i{display:block;height:100%;width:0;background:var(--green);transition:width 1.2s ease}
+.slide.active .doc .bar i{width:100%}
+.learn{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.learn .card{padding:28px 22px;display:flex;gap:12px;align-items:center}
+.learn b{font-size:17px;display:block}
+.learn span{font-size:14px;color:var(--muted)}
+.alert{margin-top:18px;padding:22px 24px;border-radius:var(--radius);border:1px solid #FFD2B8;background:var(--orange-50);display:flex;gap:14px;align-items:center;font-size:15px;color:var(--ink2)}
+.alert .ico{color:var(--orange);width:26px;height:26px}
+
+/* S10 */
+.join{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;margin-top:18px;flex:1}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:14px;grid-auto-rows:1fr}
+.ways .card{padding:20px;display:flex;gap:14px}
+.ways b{font-size:17.5px;display:block;margin-bottom:4px}
+.ways p{font-size:14.5px;line-height:1.6}
+.ways .big{grid-column:span 2;align-items:center;background:var(--ink);color:#fff;border-color:var(--ink)}
+.ways .big p{color:#B8C4D6}
+.ways .big .code{margin-left:auto;font:700 58px/1 var(--mono);letter-spacing:.08em;color:var(--orange)}
+.contact{padding:22px;display:flex;flex-direction:column;gap:12px}
+.contact h4{font-size:15px;color:var(--muted)}
+.contact .r{display:flex;gap:12px;align-items:center;font-size:15.5px}
+.contact .r .ico{color:var(--blue)}
+.contact .thanks{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:22px;font-weight:900}
+.contact .thanks span{display:block;font:500 12px var(--mono);color:var(--muted);letter-spacing:.1em}
+
+/* ---------- 手機／直式平板：改成往下捲動的長頁 ---------- */
+@media (max-width: 900px) and (orientation: portrait){
+  html,body{overflow:auto;height:auto;background:var(--bg)}
+  #viewport{position:static;display:block}
+  #stage{width:100%;height:auto;transform:none!important;box-shadow:none;overflow:visible}
+  header{position:sticky;top:0;height:56px;padding:0 16px}
+  .brand img{height:30px}
+  nav,footer{display:none}
+  .slide{position:relative;inset:auto;opacity:1;visibility:visible;padding:44px 20px 40px;border-bottom:1px solid var(--line)}
+  .cover,.two,.mission,.who,.selfreli,.join{grid-template-columns:1fr!important;height:auto;gap:24px}
+  h1{font-size:34px} h2{font-size:26px} p,.lead{font-size:15.5px}
+  .stats{flex-wrap:wrap} .stats .card{min-width:0;flex:1 1 40%}
+  .browser{height:auto} .browser .body svg{height:auto;display:block}
+  .watermark{font-size:96px;right:12px;top:14px}
+  .flow{grid-template-columns:1fr;max-height:none;gap:10px;margin-top:24px}
+  .flow .arrow{height:26px} .flow .arrow svg{transform:rotate(90deg)}
+  .banner{padding:22px} .banner b{font-size:20px}
+  .tl{grid-template-columns:1fr 1fr;margin-top:24px}
+  .tl::before,.tl .line{display:none}
+  .tl .txt{min-height:0}
+  .mission svg{width:100%;height:auto;max-width:420px;margin:0 auto}
+  .goals,.progs,.ways,.learn{grid-template-columns:1fr;grid-auto-rows:auto}
+  .statgrid,.docs{grid-template-columns:1fr 1fr;gap:12px}
+  .stat{min-height:0;padding:18px 16px} .stat .val{font-size:34px}
+  .ways .big{grid-column:auto;flex-wrap:wrap} .ways .big .code{font-size:44px}
+  .stepper{flex-wrap:wrap}
+  .ruler .ticks span:nth-child(2),.ruler .ticks span:nth-child(5){display:none}
+}
+@media (max-width: 480px) and (orientation: portrait){
+  .statgrid,.docs{grid-template-columns:1fr}
+  .tl{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-9-9a4.5 4.5 0 0 1 9-3 4.5 4.5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></symbol>
+<symbol id="i-coffee" viewBox="0 0 24 24"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/></symbol>
+<symbol id="i-egg" viewBox="0 0 24 24"><path d="M12 3c3.5 0 6.5 5.5 6.5 10a6.5 6.5 0 0 1-13 0C5.5 8.5 8.5 3 12 3z"/></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+<symbol id="i-mountain" viewBox="0 0 24 24"><path d="M2 20l7-12 4 6 3-4 6 10z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+<symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+<symbol id="i-store" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 4h18l-1 6H4z"/><path d="M10 20v-5h4v5"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8c-1-3-3-4.5-4.5-3.5S9 8 12 8zm0 0c1-3 3-4.5 4.5-3.5S15 8 12 8z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+<symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 14c0-4 3-7 8-7 0 4-3 7-8 7z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></symbol>
+<symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M4 7h16M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/></symbol>
+<symbol id="i-school" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M3 14l4-1 5 1.5a1.8 1.8 0 0 1-1 3.4L8 17"/><path d="M7 13l3.5-3a3 3 0 0 1 2-.7H15l6 5v4l-4-1-9 1-5-3"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a2 2 0 0 0-2 2 2 2 0 0 0-2-2H4z"/><path d="M12 5v16"/></symbol>
+<symbol id="i-fb" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M15 8h-1.5A2.5 2.5 0 0 0 11 10.5V21M9 13h5"/></symbol>
+</defs>
+</svg>
+
+<div id="viewport"><div id="stage">
+
+<header>
+  <div class="brand">
+    <img id="logo" src="https://www.tccsj.org.tw/images/logo.svg" alt="張秀菊基金會 Logo" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='https://www.tccsj.org.tw/images/logo.png';}else{this.style.display='none';this.nextElementSibling.style.display='block';}">
+    <span class="fallback">張秀菊<i>基金會</i></span>
+  </div>
+  <nav id="nav"></nav>
+</header>
+
+<!-- ================= 1 封面 ================= -->
+<section class="slide" data-nav="首頁">
+  <div class="cover">
+    <div>
+      <span class="tag anim" style="--d:0"><span class="dot"></span>學校・社團介紹</span>
+      <h1 class="anim" style="--d:1">給每個受傷的孩子，<br><em>一個真正的家</em></h1>
+      <p class="lead anim" style="--d:2">財團法人台中市私立<br>張秀菊社會福利慈善事業基金會</p>
+      <div class="stats">
+        <div class="card anim" style="--d:3"><b>2004</b><span>成立</span></div>
+        <div class="card anim" style="--d:4"><b>20+</b><span>年陪伴兒少</span></div>
+        <div class="card anim" style="--d:5"><b>3,000+</b><span>位孩子安置輔導</span></div>
+      </div>
+    </div>
+    <div class="card browser anim" style="--d:2">
+      <div class="bar"><i></i><i></i><i></i><div class="url">www.tccsj.org.tw</div></div>
+      <div class="body">
+        <svg viewBox="0 0 560 430" width="100%" height="100%">
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="455" cy="80" r="34" fill="#FFF1E7" stroke="#FF7A2F" stroke-width="2.5" class="draw" pathLength="1" style="--d:4"/>
+            <path d="M40 360 H520" stroke="#CBD5E1" stroke-width="2.5" class="draw" pathLength="1"/>
+            <path d="M110 230 L245 115 L380 230 V360 H110 Z" stroke="#1D6FE0" stroke-width="4" fill="#fff" class="draw" pathLength="1" style="--d:2"/>
+            <path d="M85 250 L245 112 L405 250" stroke="#0E1A2B" stroke-width="4" class="draw" pathLength="1" style="--d:3"/>
+            <path d="M215 360 V300 a30 30 0 0 1 60 0 V360" stroke="#1D6FE0" stroke-width="3" class="draw" pathLength="1" style="--d:5"/>
+            <path class="pulse" d="M245 250 s-34-21-40-43 a18 18 0 0 1 40-10 a18 18 0 0 1 40 10 c-6 22-40 43-40 43z" fill="#FF7A2F" stroke="none"/>
+            <!-- figures -->
+            <g stroke="#0E1A2B" stroke-width="3">
+              <circle cx="430" cy="262" r="15" fill="#EAF2FF"/>
+              <path d="M405 360 v-48 a25 25 0 0 1 50 0 v48" fill="#EAF2FF"/>
+              <circle cx="478" cy="300" r="11" fill="#E5F6F0"/>
+              <path d="M461 360 v-32 a17 17 0 0 1 34 0 v32" fill="#E5F6F0"/>
+              <path d="M455 320 l10 6" />
+            </g>
+            <path d="M60 395 C 160 380, 260 410, 360 392 S 500 385, 530 395" stroke="#1D6FE0" stroke-width="2" stroke-dasharray="4 8" opacity=".5"/>
+          </g>
+        </svg>
+        <div class="chip card" style="left:20px;top:28px"><span class="icbox b"><svg class="ico"><use href="#i-shield"/></svg></span>安全</div>
+        <div class="chip card" style="left:42px;top:120px;animation-delay:-1.6s"><span class="icbox o"><svg class="ico"><use href="#i-heart"/></svg></span>陪伴</div>
+        <div class="chip card" style="right:30px;top:140px;animation-delay:-3s"><span class="icbox g"><svg class="ico"><use href="#i-sprout"/></svg></span>自立</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 緣起 ================= -->
+<section class="slide" data-nav="緣起">
+  <div class="two">
+    <div>
+      <div class="eyebrow anim">01 / 緣起</div>
+      <h2 class="anim" style="--d:1">一位<em>母親</em>的名字</h2>
+      <p class="anim" style="--d:2">張秀菊女士（1946–1993）是童養媳，童年和少年時期都過得很辛苦，卻總是樂於幫助別人，47 歲時因為太過操勞而過世。</p>
+      <p class="anim" style="--d:3" >長子張良卿是孩子們口中的「大熊老爸」，從小跟著母親在香菇寮工作。後來他以母親的名字成立基金會，把她的善良延續下去。</p>
+      <div class="quote anim" style="--d:4"><b>「幫助他人、犧牲奉獻」</b><span>張秀菊女士留下的精神，也是基金會的起點</span></div>
+    </div>
+    <div>
+      <div class="card profile anim" style="--d:2">
+        <div class="avatar o"><svg class="ico"><use href="#i-sprout"/></svg></div>
+        <div><h3>張秀菊 女士</h3><div class="meta">1946 — 1993</div>
+          <div class="tags"><span>童養媳</span><span>樂於助人</span><span>基金會命名由來</span></div></div>
+      </div>
+      <div class="connector anim" style="--d:3">精神傳承 ↓</div>
+      <div class="card profile anim" style="--d:4">
+        <div class="avatar b"><svg class="ico"><use href="#i-heart"/></svg></div>
+        <div><h3>大熊老爸 張良卿</h3><div class="meta">創辦人・董事長</div>
+          <div class="tags"><span>長子</span><span>延續母親的志業</span><span>2004 創會</span></div></div>
+      </div>
+      <div class="connector anim" style="--d:5">延續至今 ↓</div>
+      <div class="card profile anim" style="--d:6">
+        <div class="avatar g"><svg class="ico"><use href="#i-home"/></svg></div>
+        <div><h3>給孩子一個真正的家</h3><div class="meta">照顧遭家暴、失親、疏忽照顧的孩子</div>
+          <div class="tags"><span>安置</span><span>陪伴</span><span>自立</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 轉捩點 ================= -->
+<section class="slide" data-nav="轉捩點">
+  <div class="watermark anim" style="--d:0">2003</div>
+  <div class="eyebrow anim">02 / 轉捩點</div>
+  <h2 class="anim" style="--d:1">2003 年，一對<em>沒有地方去</em>的姊妹</h2>
+  <div class="flow">
+    <div class="card anim" style="--d:2"><div class="num">STEP 01</div><h3><span class="icbox o"><svg class="ico"><use href="#i-alert"/></svg></span>事件</h3><p>一對由阿公照顧、5 歲和 6 歲的姊妹遭到性侵。</p></div>
+    <div class="arrow anim" style="--d:3"><svg class="ico"><use href="#i-arrow"/></svg></div>
+    <div class="card anim" style="--d:4"><div class="num">STEP 02</div><h3><span class="icbox b"><svg class="ico"><use href="#i-home"/></svg></span>困境</h3><p>社會局介入要緊急安置，當時卻找不到能收容她們的機構。</p></div>
+    <div class="arrow anim" style="--d:5"><svg class="ico"><use href="#i-arrow"/></svg></div>
+    <div class="card hl anim" style="--d:6"><div class="num">STEP 03</div><h3><span class="icbox g"><svg class="ico"><use href="#i-hand"/></svg></span>接住</h3><p>經營養護中心的大熊老爸受託照顧她們，從此投入兒少保護工作。</p></div>
+  </div>
+  <div class="banner anim" style="--d:8"><svg class="ico"><use href="#i-heart"/></svg><b>當沒有人能接住孩子時，我們選擇接住。</b></div>
+</section>
+
+<!-- ================= 4 歷程 ================= -->
+<section class="slide" data-nav="歷程">
+  <div class="eyebrow anim">03 / 歷程</div>
+  <h2 class="anim" style="--d:1">二十多年，一步一步長成<em>孩子的家</em></h2>
+  <div class="tl">
+    <div class="line"></div>
+    <div class="it k anim" style="--d:2"><div class="yr">2004</div><div class="roc">民國 93 年</div><div class="dot"></div><div class="card txt"><b>基金會成立</b>以母親之名，開始守護兒少</div></div>
+    <div class="it anim" style="--d:3"><div class="yr">2005</div><div class="roc">民國 94 年</div><div class="dot"></div><div class="card txt"><b>向陽兒少之家</b>受台中市社會局委託辦理</div></div>
+    <div class="it anim" style="--d:4"><div class="yr">2010</div><div class="roc">民國 99 年</div><div class="dot"></div><div class="card txt"><b>奇歷兒少之家</b>在石岡成立，發起購地建院募款</div></div>
+    <div class="it k anim" style="--d:5"><div class="yr">2019</div><div class="roc">民國 108 年底</div><div class="dot"></div><div class="card txt"><b>新院落成</b>約一萬位愛心人士共同完成</div></div>
+    <div class="it anim" style="--d:6"><div class="yr">2022</div><div class="roc">&nbsp;</div><div class="dot"></div><div class="card txt"><b>ZZZ Coffee</b>走入社區，提供青少年職訓</div></div>
+    <div class="it anim" style="--d:7"><div class="yr">2024</div><div class="roc">&nbsp;</div><div class="dot"></div><div class="card txt"><b>20 週年</b>基金會 Podcast 開播</div></div>
+    <div class="it anim" style="--d:8"><div class="yr">2025</div><div class="roc">&nbsp;</div><div class="dot"></div><div class="card txt"><b>21 週年</b>ZZZ COFFEE 旗艦店開幕，成為青少年就業職訓中心</div></div>
+    <div class="it k anim" style="--d:9"><div class="yr">2026</div><div class="roc">&nbsp;</div><div class="dot"></div><div class="card txt"><b>持續前進</b>青春逗陣行徵才會、家庭日</div></div>
+  </div>
+</section>
+
+<!-- ================= 5 使命 ================= -->
+<section class="slide" data-nav="使命">
+  <div class="mission">
+    <svg viewBox="0 0 480 480" width="470" height="470" class="anim" style="--d:1">
+      <g class="spin"><circle cx="240" cy="240" r="205" fill="none" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="3 9"/></g>
+      <circle cx="240" cy="240" r="205" fill="none" stroke="#1D6FE0" stroke-width="2" class="draw" pathLength="1" style="--d:3" opacity=".35"/>
+      <circle cx="240" cy="240" r="135" fill="#EAF2FF" stroke="#D3E4FF" stroke-width="2"/>
+      <line x1="306" y1="240" x2="375" y2="240" stroke="#1D6FE0" stroke-width="2" stroke-dasharray="4 5"/>
+      <text x="342" y="230" text-anchor="middle" font-size="13" font-weight="700" fill="#1D6FE0">半徑</text>
+      <text x="240" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#2B3A4F">專業陪伴與引導</text>
+      <circle cx="240" cy="240" r="66" fill="#1D6FE0"/>
+      <text x="240" y="236" text-anchor="middle" font-size="12" fill="#D3E4FF" font-family="JetBrains Mono" font-weight="700">CORE</text>
+      <text x="240" y="258" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">體驗教育</text>
+      <!-- 3 fixed points on r=205 -->
+      <g font-size="14" font-weight="700" text-anchor="middle">
+        <circle cx="240" cy="35" r="9" fill="#FF7A2F"/><rect x="188" y="0" width="104" height="26" rx="13" fill="#fff" stroke="#FFD2B8"/><text x="240" y="18" fill="#FF7A2F">生活教育</text>
+        <circle cx="62.5" cy="342.5" r="9" fill="#12A37A"/><rect x="2" y="362" width="104" height="26" rx="13" fill="#fff" stroke="#BDE8D9"/><text x="54" y="380" fill="#12A37A">品格教育</text>
+        <circle cx="417.5" cy="342.5" r="9" fill="#1D6FE0"/><rect x="374" y="362" width="104" height="26" rx="13" fill="#fff" stroke="#D3E4FF"/><text x="426" y="380" fill="#1D6FE0">生命教育</text>
+      </g>
+    </svg>
+    <div>
+      <div class="eyebrow anim">04 / 使命與服務藍圖</div>
+      <h2 class="anim" style="--d:1">安全、健康、友善，<em>有愛</em>的成長環境</h2>
+      <p class="anim" style="--d:2">讓兒童和青少年快樂長大、成長茁壯，將來成為優秀的公民。</p>
+      <div class="goals">
+        <div class="card anim" style="--d:3"><span class="icbox o"><svg class="ico"><use href="#i-sun"/></svg></span><div>正向人生觀<small>建立積極的人生態度</small></div></div>
+        <div class="card anim" style="--d:4"><span class="icbox b"><svg class="ico"><use href="#i-star"/></svg></span><div>品格與生活習慣<small>從日常生活中養成</small></div></div>
+        <div class="card anim" style="--d:5"><span class="icbox g"><svg class="ico"><use href="#i-smile"/></svg></span><div>情緒與人際<small>正向溝通、穩定情緒</small></div></div>
+        <div class="card anim" style="--d:6"><span class="icbox o"><svg class="ico"><use href="#i-target"/></svg></span><div>自尊自信<small>提升解決問題的能力</small></div></div>
+        <div class="card anim" style="--d:7"><span class="icbox b"><svg class="ico"><use href="#i-school"/></svg></span><div>完成義務教育<small>穩定就學</small></div></div>
+        <div class="card anim" style="--d:8"><span class="icbox g"><svg class="ico"><use href="#i-briefcase"/></svg></span><div>一技之長<small>自立並回到家庭或社會</small></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6 服務對象 ================= -->
+<section class="slide" data-nav="對象">
+  <div class="eyebrow anim">05 / 服務對象</div>
+  <h2 class="anim" style="--d:1">我們<em>守護</em>的孩子</h2>
+  <div class="who">
+    <div class="card anim" style="--d:2">
+      <h3><span class="icbox b"><svg class="ico"><use href="#i-home"/></svg></span>安置服務｜7–18 歲兒少</h3>
+      <div class="ruler"><div class="track"><div class="fill"></div></div><div class="ticks"><span>0</span><span>3</span><span>6</span><span style="color:#1D6FE0;font-weight:700">7 歲</span><span>12</span><span>15</span><span style="color:#1D6FE0;font-weight:700">18 歲</span></div></div>
+      <ul class="list">
+        <li><svg class="ico"><use href="#i-check"/></svg>家庭失去功能，或家中發生變故</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>遭到疏忽照顧、遺棄、家暴或性侵等身心虐待</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>經法院裁定交付安置</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>經常逃學逃家，需要緊急安置</li>
+      </ul>
+    </div>
+    <div class="card anim" style="--d:3">
+      <h3><span class="icbox o"><svg class="ico"><use href="#i-compass"/></svg></span>高關懷青少年</h3>
+      <ul class="list">
+        <li><svg class="ico"><use href="#i-check"/></svg>由學校或社政單位轉介的孩子</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>離開安置機構或輔育院，準備返家或自立的青少年</li>
+      </ul>
+      <svg viewBox="0 0 460 150" width="100%" style="margin-top:22px">
+        <g fill="none" stroke-linecap="round">
+          <path d="M20 115 C 120 115, 160 60, 230 60 S 360 30, 430 28" stroke="#FF7A2F" stroke-width="3" class="draw" pathLength="1" style="--d:5"/>
+          <path d="M20 135 H440" stroke="#E2E8F0" stroke-width="2"/>
+          <circle cx="20" cy="115" r="7" fill="#FF7A2F"/><circle cx="230" cy="60" r="6" fill="#1D6FE0"/><circle cx="430" cy="28" r="9" fill="#12A37A"/>
+        </g>
+        <text x="20" y="98" font-size="14" fill="#64748B">離開安置</text>
+        <text x="230" y="44" font-size="14" fill="#1D6FE0" text-anchor="middle">持續陪伴</text>
+        <text x="440" y="62" font-size="14" fill="#12A37A" font-weight="700" text-anchor="end">自立生活</text>
+      </svg>
+    </div>
+  </div>
+  <div class="card strip anim" style="--d:5"><span class="icbox g"><svg class="ico"><use href="#i-scale"/></svg></span><b>司法合作</b>與士林、台中、苗栗等地方法院合作，收容司法轉向安置的少年。</div>
+</section>
+
+<!-- ================= 7 成果 ================= -->
+<section class="slide" data-nav="成果">
+  <div class="eyebrow anim">06 / 成果</div>
+  <h2 class="anim" style="--d:1">用<em>數字</em>看見改變</h2>
+  <div class="statgrid">
+    <div class="card stat anim" style="--d:2">
+      <div class="lbl"><svg class="ico" style="width:16px;height:16px;color:var(--blue)"><use href="#i-users"/></svg>安置輔導</div>
+      <div class="val"><span data-count="3000">0</span><small>+</small></div>
+      <div class="desc">位孩子在這裡被照顧、被陪伴</div>
+      <div class="dots" data-dots="30" data-on="30" data-cols="10"></div><div class="dots-cap">■ = 100 位孩子</div>
+    </div>
+    <div class="card stat anim" style="--d:3">
+      <div class="lbl"><svg class="ico" style="width:16px;height:16px;color:var(--green)"><use href="#i-sprout"/></svg>回歸社會</div>
+      <div class="val">約<span data-count="8">0</span><small>成</small></div>
+      <div class="desc">院生結案後順利回到社會</div>
+      <svg class="donut" viewBox="0 0 42 42" width="140" height="140">
+        <circle cx="21" cy="21" r="15.915" fill="none" stroke="#E2E8F0" stroke-width="5"/>
+        <circle class="p" cx="21" cy="21" r="15.915" fill="none" stroke="#12A37A" stroke-width="5" stroke-linecap="round" transform="rotate(-90 21 21)"/>
+        <text x="21" y="24" text-anchor="middle" font-size="8" font-weight="700" fill="#0E1A2B" font-family="JetBrains Mono">80%</text>
+      </svg>
+    </div>
+    <div class="card stat anim" style="--d:4">
+      <div class="lbl"><svg class="ico" style="width:16px;height:16px;color:var(--orange)"><use href="#i-heart"/></svg>愛心建院</div>
+      <div class="val">約<span data-count="10000">0</span></div>
+      <div class="desc">位愛心人士捐款，蓋起奇歷兒少之家（2009–2019）</div>
+      <div class="dots" data-dots="50" data-on="50" data-cols="10" style="--c:var(--orange)"></div><div class="dots-cap">■ = 200 位愛心人士</div>
+    </div>
+    <div class="card stat anim" style="--d:5">
+      <div class="lbl"><svg class="ico" style="width:16px;height:16px;color:var(--blue)"><use href="#i-home"/></svg>目前安置</div>
+      <div class="val">近<span data-count="40">0</span></div>
+      <div class="desc">位弱勢兒少，正住在基金會的家裡</div>
+      <div class="dots" data-dots="40" data-on="40" data-cols="8"></div><div class="dots-cap">■ = 1 位孩子</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 8 自立 ================= -->
+<section class="slide" data-nav="自立">
+  <div class="eyebrow anim">07 / 就業與生涯</div>
+  <h2 class="anim" style="--d:1">陪少年走向<em>自立</em></h2>
+  <div class="stepper anim" style="--d:2">
+    <span>安置照顧</span><svg class="ico"><use href="#i-arrow"/></svg>
+    <span>輔導陪伴</span><svg class="ico"><use href="#i-arrow"/></svg>
+    <span>職涯探索</span><svg class="ico"><use href="#i-arrow"/></svg>
+    <span class="on">就業自立</span>
+  </div>
+  <div class="selfreli">
+    <div class="progs">
+      <div class="card anim" style="--d:3"><div class="kw">YOUTH CARE</div><h4><span class="icbox b"><svg class="ico"><use href="#i-sprout"/></svg></span>浮萍少年</h4><p>每年推動的青少年輔導工作，長期陪伴高關懷少年。</p></div>
+      <div class="card anim" style="--d:4"><div class="kw">CAREER</div><h4><span class="icbox o"><svg class="ico"><use href="#i-briefcase"/></svg></span>青春逗陣行</h4><p>就業促進計畫。2026 年舉辦室內裝修職業探索暨徵才會，一次體驗 11 項工種，對象為 15–24 歲青年。</p></div>
+      <div class="card anim" style="--d:5"><div class="kw">GROW UP</div><h4><span class="icbox g"><svg class="ico"><use href="#i-target"/></svg></span>大人模式 ON</h4><p>青少年生涯發展支持計畫，歡迎學校老師與社工轉介。</p></div>
+      <div class="card anim" style="--d:6"><div class="kw">EXPLORE</div><h4><span class="icbox b"><svg class="ico"><use href="#i-compass"/></svg></span>生涯探索號</h4><p>與企業合作，引進寵物臨終服務職訓。</p></div>
+    </div>
+    <div class="card se anim" style="--d:4">
+      <h4><span>社會企業</span><span class="mono" style="font-size:11px">SOCIAL ENTERPRISE</span></h4>
+      <div class="row"><span class="icbox o"><svg class="ico"><use href="#i-coffee"/></svg></span><div><b>ZZZ Coffee</b><span>青少年就業職訓中心（北屯崇德路）</span></div></div>
+      <div class="row"><span class="icbox b"><svg class="ico"><use href="#i-store"/></svg></span><div><b>逗點咖啡</b><span>青少年公益商店</span></div></div>
+      <div class="row"><span class="icbox g"><svg class="ico"><use href="#i-mountain"/></svg></span><div><b>沙連墩戶外冒險學校</b><span>石岡冒險體驗教育園區</span></div></div>
+      <div class="row"><span class="icbox o"><svg class="ico"><use href="#i-egg"/></svg></span><div><b>奇歷蛋</b><span>來自孩子們的奇妙歷程</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 9 透明 ================= -->
+<section class="slide" data-nav="透明">
+  <div class="eyebrow anim">08 / 公開透明</div>
+  <h2 class="anim" style="--d:1">每一份善意，都<em>看得見</em></h2>
+  <div class="docs">
+    <div class="card doc anim" style="--d:2"><div class="fold"></div><span class="icbox b"><svg class="ico"><use href="#i-file"/></svg></span><b>決算報告</b><span>每年公開財務決算</span><div class="bar"><i></i></div></div>
+    <div class="card doc anim" style="--d:3"><div class="fold"></div><span class="icbox b"><svg class="ico"><use href="#i-file"/></svg></span><b>業務計畫書暨預算書</b><span>事先公開年度規劃</span><div class="bar"><i></i></div></div>
+    <div class="card doc anim" style="--d:4"><div class="fold"></div><span class="icbox g"><svg class="ico"><use href="#i-receipt"/></svg></span><b>公益徵信</b><span>捐款與勸募計畫徵信</span><div class="bar"><i></i></div></div>
+    <div class="card doc anim" style="--d:5"><div class="fold"></div><span class="icbox o"><svg class="ico"><use href="#i-book"/></svg></span><b>基金會年刊</b><span>一年的服務成果紀錄</span><div class="bar"><i></i></div></div>
+  </div>
+  <div class="learn">
+    <div class="card anim" style="--d:6"><span class="icbox o"><svg class="ico"><use href="#i-mic"/></svg></span><div><b>Podcast</b><span>20 週年開播，聽見孩子與社工的故事</span></div></div>
+    <div class="card anim" style="--d:7"><span class="icbox b"><svg class="ico"><use href="#i-book"/></svg></span><div><b>知識補給站</b><span>兒少保護與公益的知識小學堂</span></div></div>
+    <div class="card anim" style="--d:8"><span class="icbox g"><svg class="ico"><use href="#i-shield"/></svg></span><div><b>防詐宣導</b><span>教大家認識並分辨詐騙</span></div></div>
+  </div>
+  <div class="alert anim" style="--d:9"><svg class="ico"><use href="#i-alert"/></svg><div><b>防詐提醒：</b>基金會沒有和任何業者合辦抽獎活動。捐款請認明官網公告的官方管道。</div></div>
+</section>
+
+<!-- ================= 10 參與 ================= -->
+<section class="slide" data-nav="參與">
+  <div class="eyebrow anim">09 / 一起參與</div>
+  <h2 class="anim" style="--d:1">一起成為<em>孩子的家人</em></h2>
+  <div class="join">
+    <div class="ways">
+      <div class="card big anim" style="--d:2"><span class="icbox" style="background:rgba(255,255,255,.1);color:#FF7A2F"><svg class="ico"><use href="#i-receipt"/></svg></span><div><b>發票捐贈，最簡單的開始</b><p>結帳時跟店員說「愛心碼 0303」</p></div><div class="code">0303</div></div>
+      <div class="card anim" style="--d:3"><span class="icbox b"><svg class="ico"><use href="#i-users"/></svg></span><div><b>志工小天使</b><p>加入對發票、整理發票的行列</p></div></div>
+      <div class="card anim" style="--d:4"><span class="icbox g"><svg class="ico"><use href="#i-store"/></svg></span><div><b>團體公益日</b><p>企業或團體可以安排掃街募款、愛心店家零錢箱等志工活動，歡迎洽詢</p></div></div>
+      <div class="card anim" style="--d:5"><span class="icbox o"><svg class="ico"><use href="#i-gift"/></svg></span><div><b>物資與義賣</b><p>依照安置家園的需求捐贈物資，或購書、購買義賣畫作</p></div></div>
+      <div class="card anim" style="--d:6"><span class="icbox b"><svg class="ico"><use href="#i-heart"/></svg></span><div><b>捐款支持</b><p>官網線上捐款、郵政劃撥、7-ELEVEN OPENPOINT APP</p></div></div>
+    </div>
+    <div class="card contact anim" style="--d:4">
+      <h4>聯絡基金會</h4>
+      <div class="r"><svg class="ico"><use href="#i-pin"/></svg>台中市北屯區崇德路三段 938 號 2 樓</div>
+      <div class="r"><svg class="ico"><use href="#i-phone"/></svg><span class="mono">04-2422-0023</span></div>
+      <div class="r"><svg class="ico"><use href="#i-mail"/></svg><span class="mono" style="font-size:13px">tccsjpublic@tccsj.org.tw</span></div>
+      <div class="r"><svg class="ico"><use href="#i-globe"/></svg><span class="mono">www.tccsj.org.tw</span></div>
+      <div class="r"><svg class="ico"><use href="#i-fb"/></svg>Facebook：張秀菊基金會</div>
+      <div class="thanks"><span>THANK YOU</span>謝謝聆聽，一起守護孩子</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div id="progress"></div>
+  <span class="src">資料來源：張秀菊基金會官網 tccsj.org.tw</span>
+  <div class="ctrl">
+    <button id="prev" aria-label="上一頁"><svg class="ico"><use href="#i-left"/></svg></button>
+    <span class="count" id="count">01 / 10</span>
+    <button id="next" aria-label="下一頁"><svg class="ico"><use href="#i-right"/></svg></button>
+  </div>
+</footer>
+
+</div></div>
+
+<script>
+(function(){
+  const stage=document.getElementById('stage');
+  const slides=[...document.querySelectorAll('.slide')];
+  const nav=document.getElementById('nav');
+  const N=slides.length; let cur=0;
+
+  // logo fallback: svg -> png -> text
+
+  // scale stage to fit window
+  const mq=matchMedia('(max-width: 900px) and (orientation: portrait)');
+  function fit(){ if(mq.matches){stage.style.transform='none';return;}
+    const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform='scale('+s+')';}
+  addEventListener('resize',fit);fit();
+
+  // nav tabs
+  slides.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.dataset.nav;b.onclick=()=>go(i);nav.appendChild(b);});
+
+  // dot grids
+  document.querySelectorAll('.dots').forEach(d=>{
+    d.style.gridTemplateColumns='repeat('+d.dataset.cols+',1fr)';
+    for(let i=0;i<+d.dataset.dots;i++)d.appendChild(document.createElement('i'));
+  });
+
+  function animate(slide){
+    slide.querySelectorAll('[data-count]').forEach(el=>{
+      const target=+el.dataset.count,t0=performance.now(),dur=1400;
+      (function step(t){const p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,3);
+        el.textContent=Math.round(target*e).toLocaleString('en-US');if(p<1)requestAnimationFrame(step);})(t0);
+    });
+    slide.querySelectorAll('.dots').forEach(d=>{
+      const cells=[...d.children];cells.forEach(c=>c.classList.remove('on'));
+      cells.slice(0,+d.dataset.on).forEach((c,i)=>setTimeout(()=>c.classList.add('on'),300+i*28));
+    });
+  }
+
+  function go(i){
+    i=Math.max(0,Math.min(N-1,i));
+    slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+    [...nav.children].forEach((b,k)=>b.classList.toggle('on',k===cur));
+    document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
+    document.getElementById('progress').style.width=((cur+1)/N*100)+'%';
+    history.replaceState(null,'','#'+(cur+1));
+    animate(slides[cur]);
+  }
+  document.getElementById('prev').onclick=()=>go(cur-1);
+  document.getElementById('next').onclick=()=>go(cur+1);
+  addEventListener('keydown',e=>{
+    if(mq.matches)return;
+    if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1);}
+    else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1);}
+    else if(e.key==='Home')go(0); else if(e.key==='End')go(N-1);
+    else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+  });
+  let tx=null;
+  addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+  addEventListener('touchend',e=>{if(tx===null||mq.matches)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)go(cur+(dx<0?1:-1));tx=null;});
+
+  // 手機版：捲到哪一頁就播放那一頁的動畫
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(mq.matches&&e.isIntersecting&&!e.target.classList.contains('active')){e.target.classList.add('active');animate(e.target);}
+  }),{threshold:.15});
+  slides.forEach(s=>io.observe(s));
+  mq.addEventListener('change',()=>{fit();if(!mq.matches)slides.forEach((s,k)=>s.classList.toggle('active',k===cur));});
+
+  const h=parseInt(location.hash.slice(1));
+  requestAnimationFrame(()=>go(h>=1&&h<=N?h-1:0));
+})();
+</script>
+</body>
+</html>
